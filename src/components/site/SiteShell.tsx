@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUp, Calculator, ChevronDown, House, Menu, MessageCircle, Moon, Phone, Sun, X, Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
@@ -19,8 +20,15 @@ export function SiteShell({ children }: { children: ReactNode }) {
     const [open, setOpen] = useState(false);
     const [dark, setDark] = useState(false);
     const [top, setTop] = useState(false);
+    const mainRef = useRef<HTMLElement>(null);
 
     useRouterState({ select: s => s.location.pathname });
+
+    // Jaise hi main website ka bottom upar uthega, ye 0 se 1 tak track karega
+    const { scrollYProgress: footerReveal } = useScroll({
+        target: mainRef,
+        offset: ["end end", "end 75%"]
+    });
 
     useEffect(() => {
         const fn = () => setTop(window.scrollY > 500);
@@ -33,8 +41,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
     }, [dark]);
 
     return (
-        <div className="min-h-screen bg-background pb-16 text-foreground md:pb-0">
+        <div className="relative min-h-screen bg-[#0A1325] pb-16 text-foreground md:pb-0">
             <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:m-3 focus:bg-background focus:p-3">Skip to content</a>
+
             <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-xl">
                 <div className="container-wide flex h-16 items-center justify-between sm:h-20">
                     <Logo />
@@ -111,9 +120,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 )}
             </header>
 
-            <main id="main">{children}</main>
+            {/* Upar wali poori site — ye scroll karne par parde ki tarah upar uthegi */}
+            <main
+                id="main"
+                ref={mainRef}
+                className="relative z-20 min-h-[calc(100svh-5rem)] bg-background shadow-[0_28px_65px_-12px_rgba(0,0,0,0.75)] md:rounded-b-[28px]"
+            >
+                {children}
+            </main>
 
-            <Footer />
+            {/* Footer — main website ke piche sticky rahega aur scroll par reveal hoga */}
+            <Footer revealProgress={footerReveal} />
 
             <div className="fixed bottom-20 right-3 z-40 flex flex-col items-end gap-2 md:bottom-5 md:right-5">
                 <Button asChild className="h-12 gap-2 rounded-full px-4 shadow-xl bg-[#25D366] hover:bg-[#128C7E] text-white hover:scale-105 transition-all" aria-label="Chat on WhatsApp">
@@ -139,88 +156,117 @@ export function SiteShell({ children }: { children: ReactNode }) {
     );
 }
 
-function Footer() {
+function Footer({ revealProgress }: { revealProgress: MotionValue<number> }) {
+    const scale = useTransform(revealProgress, [0, 1], [0.95, 1]);
+    const y = useTransform(revealProgress, [0, 1], [35, 0]);
+    const opacity = useTransform(revealProgress, [0, 1], [0.55, 1]);
+    const shadowOverlay = useTransform(revealProgress, [0, 1], [0.65, 0]);
+
     return (
-        <footer className="bg-[#0A1325] pb-24 pt-12 md:pt-16 text-white md:pb-8 border-t-4 border-[#3482B9]">
-            <div className="container-wide grid gap-10 md:grid-cols-4">
-                <div className="space-y-6">
-                    <Logo isFooter={true} />
-                    <p className="max-w-xs text-sm text-gray-400 leading-relaxed">
-                        FININSTA is Delhi NCR’s premier financial consultancy. We specialize in fast, hassle-free loan approvals and financial guidance across New Delhi, Gurugram, Noida, and PAN India.
-                    </p>
-                    
-                    <div className="flex items-center gap-3 pt-2">
-                        <a href="https://www.facebook.com/profile.php?id=61595318122566" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#1877F2] transition-all shadow-sm">
-                            <Facebook size={18} />
-                        </a>
-                        <a href="https://www.instagram.com/fininstafinancial/" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#E1306C] transition-all shadow-sm">
-                            <Instagram size={18} />
-                        </a>
-                        <a href="https://www.youtube.com/@FININSTAFINANCIALSERVICES" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#FF0000] transition-all shadow-sm">
-                            <Youtube size={18} />
-                        </a>
-                        <a href="https://www.linkedin.com/in/fininsta-financial-services-34723a445?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#0A66C2] transition-all shadow-sm">
-                            <Linkedin size={18} />
-                        </a>
-                        <a href="https://x.com/FININSTALoan" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#1DA1F2] transition-all shadow-sm">
-                            <Twitter size={18} />
-                        </a>
+        <footer className="relative z-10 overflow-hidden bg-[#0A1325] pb-24 pt-12 text-white md:sticky md:bottom-0 md:pb-8 md:pt-16">
+            {/* Realistic cast shadow jo site upar uthne ke sath-sath hat jayegi */}
+            <motion.div
+                aria-hidden="true"
+                style={{ opacity: shadowOverlay }}
+                className="pointer-events-none absolute inset-0 z-20 bg-black"
+            />
+
+            {/* Top subtle blue glow edge */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#3482B9] to-transparent opacity-80"
+            />
+
+            <motion.div style={{ scale, y, opacity }} className="relative z-10 will-change-transform">
+                <div className="container-wide grid gap-10 md:grid-cols-4">
+                    <div className="space-y-6">
+                        <Logo isFooter={true} />
+                        <p className="max-w-xs text-sm text-gray-400 leading-relaxed">
+                            FININSTA is Delhi NCR’s premier financial consultancy. We specialize in fast, hassle-free loan approvals and financial guidance across New Delhi, Gurugram, Noida, and PAN India.
+                        </p>
+
+                        <div className="flex items-center gap-3 pt-2">
+                            <a href="https://www.facebook.com/profile.php?id=61595318122566" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#1877F2] transition-all shadow-sm">
+                                <Facebook size={18} />
+                            </a>
+                            <a href="https://www.instagram.com/fininstafinancial/" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#E1306C] transition-all shadow-sm">
+                                <Instagram size={18} />
+                            </a>
+                            <a href="https://www.youtube.com/@FININSTAFINANCIALSERVICES" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#FF0000] transition-all shadow-sm">
+                                <Youtube size={18} />
+                            </a>
+                            <a href="https://www.linkedin.com/in/fininsta-financial-services-34723a445?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#0A66C2] transition-all shadow-sm">
+                                <Linkedin size={18} />
+                            </a>
+                            <a href="https://x.com/FININSTALoan" target="_blank" rel="noreferrer" className="p-2.5 bg-white/5 rounded-full text-gray-400 hover:text-white hover:bg-[#1DA1F2] transition-all shadow-sm">
+                                <Twitter size={18} />
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="font-heading font-bold text-lg mb-5">Explore</h3>
+                        <div className="grid gap-3 text-sm text-gray-400">
+                            <Link to="/about" className="hover:text-[#3482B9] transition-colors">About us</Link>
+                            <Link to="/calculator" className="hover:text-[#3482B9] transition-colors">EMI calculator</Link>
+                            <Link to="/blogs" className="hover:text-[#3482B9] transition-colors">Financial guides</Link>
+                            <Link to="/contact" className="hover:text-[#3482B9] transition-colors">Contact</Link>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="font-heading font-bold text-lg mb-5">NCR Services</h3>
+                        <div className="grid gap-3 text-sm text-gray-400">
+                            <Link to="/loans/$slug" params={{ slug: "home-loan" }} className="hover:text-[#3482B9] transition-colors">Home Loan in Delhi</Link>
+                            <Link to="/loans/$slug" params={{ slug: "personal-loan" }} className="hover:text-[#3482B9] transition-colors">Personal Loan in Gurugram</Link>
+                            <Link to="/loans/$slug" params={{ slug: "business-loan" }} className="hover:text-[#3482B9] transition-colors">Business Loan in Noida</Link>
+                            <Link to="/loans/$slug" params={{ slug: "loan-against-property" }} className="hover:text-[#3482B9] transition-colors">Property Finance in Faridabad</Link>
+                            <Link to="/banks" className="hover:text-[#3482B9] transition-colors">Top Banks in NCR</Link>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="font-heading font-bold text-lg mb-5">Speak to us</h3>
+                        <div className="space-y-4 text-sm text-gray-400">
+                            <a
+    href="https://www.google.com/maps/search/?api=1&query=Galaxy+Blue+Sapphire+Plaza,+Sector+4,+Ghaziabad,+Uttar+Pradesh+201016"
+    target="_blank"
+    rel="noreferrer"
+    className="block leading-relaxed hover:text-[#3482B9] transition-colors"
+>
+    FININSTA, 9th Floor, TS-923,<br />
+    Galaxy Blue Sapphire Plaza, Sector 4,<br />
+    Ghaziabad, Uttar Pradesh 201016
+</a>
+                            <a href="tel:+917827881951" className="block font-numbers text-lg font-semibold text-white hover:text-[#3482B9] transition-colors">+91 78278 81951</a>
+                            <a href="mailto:info@fininstafinancialservices.com" className="block font-medium text-white hover:text-[#3482B9] transition-colors">info@fininstafinancialservices.com</a>
+                            <p className="pt-1 text-xs text-[#3482B9]">Available 24x7 on WhatsApp</p>
+                        </div>
                     </div>
                 </div>
 
-                <div>
-                    <h3 className="font-heading font-bold text-lg mb-5">Explore</h3>
-                    <div className="grid gap-3 text-sm text-gray-400">
-                        <Link to="/about" className="hover:text-[#3482B9] transition-colors">About us</Link>
-                        <Link to="/calculator" className="hover:text-[#3482B9] transition-colors">EMI calculator</Link>
-                        <Link to="/blogs" className="hover:text-[#3482B9] transition-colors">Financial guides</Link>
-                        <Link to="/contact" className="hover:text-[#3482B9] transition-colors">Contact</Link>
+                <div className="container-wide mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-gray-500 md:flex-row md:justify-between items-center">
+                    <div className="text-center md:text-left space-y-1.5">
+                        <span>© {new Date().getFullYear()} FININSTA Financial Services. All rights reserved.</span>
+                        <p>
+                            Designed & Developed by{' '}
+                            <a
+                                href="https://www.instagram.com/kohlix.1/?hl=en"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#3482B9] hover:text-white font-bold tracking-wider transition-colors uppercase"
+                            >
+                                Banti Kohli
+                            </a>
+                        </p>
+                    </div>
+                    <div className="flex gap-5">
+                        <Link to="/" className="hover:text-white transition-colors">Privacy policy</Link>
+                        <Link to="/" className="hover:text-white transition-colors">Terms</Link>
+                        <Link to="/" className="hover:text-white transition-colors">Sitemap</Link>
                     </div>
                 </div>
-
-                <div>
-                    <h3 className="font-heading font-bold text-lg mb-5">NCR Services</h3>
-                    <div className="grid gap-3 text-sm text-gray-400">
-                        <Link to="/loans/$slug" params={{ slug: "home-loan" }} className="hover:text-[#3482B9] transition-colors">Home Loan in Delhi</Link>
-                        <Link to="/loans/$slug" params={{ slug: "personal-loan" }} className="hover:text-[#3482B9] transition-colors">Personal Loan in Gurugram</Link>
-                        <Link to="/loans/$slug" params={{ slug: "business-loan" }} className="hover:text-[#3482B9] transition-colors">Business Loan in Noida</Link>
-                        <Link to="/loans/$slug" params={{ slug: "loan-against-property" }} className="hover:text-[#3482B9] transition-colors">Property Finance in Faridabad</Link>
-                        <Link to="/banks" className="hover:text-[#3482B9] transition-colors">Top Banks in NCR</Link>
-                    </div>
-                </div>
-
-                <div>
-                    <h3 className="font-heading font-bold text-lg mb-5">Speak to us</h3>
-                    <div className="space-y-4 text-sm text-gray-400">
-                        <p>Delhi NCR Headquarters<br />Serving PAN India</p>
-                        <a href="tel:+917827881951" className="block font-numbers text-lg font-semibold text-white hover:text-[#3482B9] transition-colors">+91 78278 81951</a>
-                        <a href="mailto:info@fininstafinancialservices.com" className="block font-medium text-white hover:text-[#3482B9] transition-colors">info@fininstafinancialservices.com</a>
-                        <p className="pt-1 text-xs text-[#3482B9]">Available 24x7 on WhatsApp</p>
-                    </div>
-                </div>
-            </div>
-
-            <div className="container-wide mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-gray-500 md:flex-row md:justify-between items-center">
-                <div className="text-center md:text-left space-y-1.5">
-                    <span>© {new Date().getFullYear()} FININSTA Financial Services. All rights reserved.</span>
-                    <p>
-                        Designed & Developed by{' '}
-                        <a
-                            href="https://www.instagram.com/kohlix.1/?hl=en"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[#3482B9] hover:text-white font-bold tracking-wider transition-colors uppercase"
-                        >
-                            Banti Kohli
-                        </a>
-                    </p>
-                </div>
-                <div className="flex gap-5">
-                    <Link to="/" className="hover:text-white transition-colors">Privacy policy</Link>
-                    <Link to="/" className="hover:text-white transition-colors">Terms</Link>
-                    <Link to="/" className="hover:text-white transition-colors">Sitemap</Link>
-                </div>
-            </div>
+            </motion.div>
         </footer>
     );
 }
