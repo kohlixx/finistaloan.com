@@ -17,7 +17,7 @@ import { Route as CalculatorRouteImport } from './routes/calculator'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as InvestmentInsuranceRouteImport } from './routes/investment-insurance'
 import { Route as NbfcRouteImport } from './routes/nbfc'
-import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as BlogsIndexRouteImport } from './routes/blogs.index'
 import { Route as BlogsSlugRouteImport } from './routes/blogs.$slug'
@@ -63,9 +63,9 @@ const NbfcRoute = NbfcRouteImport.update({
   path: '/nbfc',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -98,7 +98,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/investment-insurance': typeof InvestmentInsuranceRoute
   '/nbfc': typeof NbfcRoute
-  '/privacy': typeof PrivacyRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/blogs/$slug': typeof BlogsSlugRoute
   '/loans/$slug': typeof LoansSlugRoute
@@ -112,7 +112,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/investment-insurance': typeof InvestmentInsuranceRoute
   '/nbfc': typeof NbfcRoute
-  '/privacy': typeof PrivacyRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/blogs/$slug': typeof BlogsSlugRoute
   '/loans/$slug': typeof LoansSlugRoute
@@ -128,7 +128,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/investment-insurance': typeof InvestmentInsuranceRoute
   '/nbfc': typeof NbfcRoute
-  '/privacy': typeof PrivacyRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/blogs/$slug': typeof BlogsSlugRoute
   '/loans/$slug': typeof LoansSlugRoute
@@ -145,7 +145,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/investment-insurance'
     | '/nbfc'
-    | '/privacy'
+    | '/privacy-policy'
     | '/terms'
     | '/blogs/$slug'
     | '/loans/$slug'
@@ -159,7 +159,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/investment-insurance'
     | '/nbfc'
-    | '/privacy'
+    | '/privacy-policy'
     | '/terms'
     | '/blogs/$slug'
     | '/loans/$slug'
@@ -174,7 +174,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/investment-insurance'
     | '/nbfc'
-    | '/privacy'
+    | '/privacy-policy'
     | '/terms'
     | '/blogs/$slug'
     | '/loans/$slug'
@@ -190,7 +190,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   InvestmentInsuranceRoute: typeof InvestmentInsuranceRoute
   NbfcRoute: typeof NbfcRoute
-  PrivacyRoute: typeof PrivacyRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   TermsRoute: typeof TermsRoute
   LoansSlugRoute: typeof LoansSlugRoute
 }
@@ -253,11 +253,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NbfcRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -312,7 +312,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   InvestmentInsuranceRoute: InvestmentInsuranceRoute,
   NbfcRoute: NbfcRoute,
-  PrivacyRoute: PrivacyRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   TermsRoute: TermsRoute,
   LoansSlugRoute: LoansSlugRoute,
 }

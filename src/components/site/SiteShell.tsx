@@ -261,7 +261,7 @@ function Footer({ revealProgress }: { revealProgress: MotionValue<number> }) {
                         </p>
                     </div>
                     <div className="flex gap-5">
-                        <Link to="/" className="hover:text-white transition-colors">Privacy policy</Link>
+                       <Link to="/privacy-policy" className="hover:text-white transition-colors">Privacy policy</Link>
                         <Link to="/" className="hover:text-white transition-colors">Terms</Link>
                         <Link to="/" className="hover:text-white transition-colors">Sitemap</Link>
                     </div>
